@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Recorder HUD Structure",
+    "subtitle": "选区、质量控制与录制状态的液态玻璃浮层",
+    "output": "02-recorder-hud.html",
+    "viewBox": [1080, 620]
+  },
+  "components": [
+    { "id": "screen", "type": "external", "label": "屏幕内容", "sublabel": "Display / Window", "pos": [40, 270], "size": [140, 64] },
+    { "id": "hud", "type": "frontend", "label": "Recorder HUD", "sublabel": "Liquid glass floating bar", "pos": [240, 110], "size": [180, 70], "tag": "always visible" },
+    { "id": "mode", "type": "frontend", "label": "Capture Mode", "sublabel": "屏幕 · 窗口 · 区域", "pos": [240, 250], "size": [180, 64] },
+    { "id": "quality", "type": "frontend", "label": "Quality Control", "sublabel": "Resolution + FPS", "pos": [240, 390], "size": [180, 64] },
+    { "id": "selection", "type": "frontend", "label": "Selection Overlay", "sublabel": "灰色蒙版 + 虚线边界", "pos": [500, 250], "size": [190, 70], "tag": "click → preview → click" },
+    { "id": "confirm", "type": "security", "label": "Confirm / Cancel", "sublabel": "✓ 确定 · × 取消 · Esc", "pos": [500, 400], "size": [190, 64] },
+    { "id": "capture", "type": "backend", "label": "ScreenCaptureKit", "sublabel": "pixel-sized stream", "pos": [790, 250], "size": [180, 70] },
+    { "id": "recording", "type": "database", "label": "Recording.mp4", "sublabel": "H.264 + cursor metadata", "pos": [790, 410], "size": [180, 64] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "User-facing controls", "wraps": ["hud", "mode", "quality", "selection", "confirm"] },
+    { "kind": "security-group", "label": "Local capture pipeline", "wraps": ["capture", "recording"] }
+  ],
+  "connections": [
+    { "from": "screen", "to": "selection", "label": "live pixels", "variant": "emphasis", "labelAt": [420, 340] },
+    { "from": "hud", "to": "mode", "variant": "default", "fromSide": "bottom", "toSide": "top" },
+    { "from": "mode", "to": "selection", "variant": "emphasis", "fromSide": "right", "toSide": "left", "route": "orthogonal-h" },
+    { "from": "quality", "to": "capture", "label": "width × height × fps", "variant": "emphasis", "fromSide": "right", "toSide": "left" },
+    { "from": "selection", "to": "confirm", "variant": "security", "fromSide": "bottom", "toSide": "top" },
+    { "from": "confirm", "to": "capture", "label": "confirmed region", "variant": "emphasis", "fromSide": "right", "toSide": "left" },
+    { "from": "capture", "to": "recording", "label": "encoded stream", "variant": "default", "fromSide": "bottom", "toSide": "top", "labelDy": 24 }
+  ],
+  "cards": [
+    { "dot": "violet", "title": "Selection Contract", "items": ["First click anchors the top-left", "Mouse movement previews the rectangle", "Second click commits the bottom-right"] },
+    { "dot": "cyan", "title": "Quality Contract", "items": ["Retina points become output pixels", "30/60fps is explicit", "Bitrate scales with pixel throughput"] }
+  ]
+}

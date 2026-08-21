@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Editing to Export Workflow",
+    "subtitle": "一条从播放头操作到最终 H.264 文件的可验证路径",
+    "output": "04-editing-export.html",
+    "viewBox": [720, 720]
+  },
+  "lanes": [
+    { "id": "user", "label": "用户操作" },
+    { "id": "timeline", "label": "时间线" },
+    { "id": "engine", "label": "Composition Engine" },
+    { "id": "file", "label": "本地文件" }
+  ],
+  "phases": [
+    { "id": "edit", "label": "Edit", "fromCol": 0, "toCol": 2, "variant": "emphasis" },
+    { "id": "render", "label": "Render", "fromCol": 3, "toCol": 4, "variant": "default" },
+    { "id": "ship", "label": "Ship", "fromCol": 5, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": ["playhead", "cut", "segment", "ramp", "compose", "mp4"],
+  "nodes": [
+    { "id": "playhead", "lane": "user", "col": 0, "type": "external", "label": "移动播放头", "sublabel": "鼠标 / ← →" },
+    { "id": "cut", "lane": "user", "col": 1, "type": "frontend", "label": "切分", "sublabel": "S · ⌘B · Enter", "tag": "instant" },
+    { "id": "segment", "lane": "timeline", "col": 2, "type": "frontend", "label": "选中片段", "sublabel": "持续编辑上下文" },
+    { "id": "ramp", "lane": "timeline", "col": 3, "type": "frontend", "label": "设置速度", "sublabel": "0.25x → 32x" },
+    { "id": "compose", "lane": "engine", "col": 4, "type": "backend", "label": "平滑时间映射", "sublabel": "smoothstep + micro-steps" },
+    { "id": "mp4", "lane": "file", "col": 5, "type": "database", "label": "MP4 文件", "sublabel": "Screen Recording Lite · H.264" }
+  ],
+  "edges": [
+    { "from": "playhead", "to": "cut", "variant": "default" },
+    { "from": "cut", "to": "segment", "variant": "emphasis" },
+    { "from": "segment", "to": "ramp", "variant": "default" },
+    { "from": "ramp", "to": "compose", "label": "source + speed", "variant": "emphasis", "fromSide": "bottom", "toSide": "top", "route": "drop" },
+    { "from": "compose", "to": "mp4", "label": "write frames", "variant": "emphasis", "fromSide": "bottom", "toSide": "top", "route": "drop" }
+  ],
+  "cards": [
+    { "dot": "violet", "title": "Fast Path", "items": ["Cut at the playhead", "Selection stays active", "Export uses the same mapping as preview"] },
+    { "dot": "cyan", "title": "Output", "items": ["H.264 MP4", "Resolution-aware bitrate", "No watermark or cloud round-trip"] }
+  ]
+}

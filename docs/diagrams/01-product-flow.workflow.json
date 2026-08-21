@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Screen Recording Lite · Product Flow",
+    "subtitle": "从选区录制到高质量 MP4 导出的完整路径",
+    "output": "01-product-flow.html",
+    "viewBox": [720, 760]
+  },
+  "lanes": [
+    { "id": "user", "label": "用户" },
+    { "id": "recorder", "label": "录制界面" },
+    { "id": "editor", "label": "剪辑工作台" },
+    { "id": "output", "label": "本地导出" }
+  ],
+  "phases": [
+    { "id": "capture", "label": "Capture", "fromCol": 0, "toCol": 2, "variant": "emphasis" },
+    { "id": "edit", "label": "Edit", "fromCol": 3, "toCol": 4, "variant": "default" },
+    { "id": "deliver", "label": "Deliver", "fromCol": 5, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": ["open", "quality", "select", "record", "preview", "cut", "speed", "export"],
+  "nodes": [
+    { "id": "open", "lane": "user", "col": 0, "type": "external", "label": "打开应用", "sublabel": "Screen Recording Lite" },
+    { "id": "quality", "lane": "user", "col": 1, "type": "frontend", "label": "选择质量", "sublabel": "原始 / 1080p · 30/60fps" },
+    { "id": "select", "lane": "recorder", "col": 2, "type": "frontend", "label": "两次点击框选", "sublabel": "左上角 → 实时预览 → 右下角" },
+    { "id": "record", "lane": "recorder", "col": 3, "type": "backend", "label": "录制屏幕", "sublabel": "ScreenCaptureKit" },
+    { "id": "preview", "lane": "editor", "col": 4, "type": "frontend", "label": "预览工作台", "sublabel": "播放器 + 时间线" },
+    { "id": "cut", "lane": "editor", "col": 5, "type": "frontend", "label": "切分片段", "sublabel": "S / ⌘B / 回车" },
+    { "id": "speed", "lane": "user", "col": 5, "type": "frontend", "label": "调节速度", "sublabel": "smoothstep 平滑过渡" },
+    { "id": "export", "lane": "output", "col": 5, "type": "backend", "label": "导出 MP4", "sublabel": "H.264 · 本地文件" }
+  ],
+  "edges": [
+    { "from": "open", "to": "quality", "variant": "default" },
+    { "from": "quality", "to": "select", "label": "确认录制设置", "variant": "emphasis", "fromSide": "bottom", "toSide": "top", "route": "drop" },
+    { "from": "select", "to": "record", "variant": "emphasis" },
+    { "from": "record", "to": "preview", "label": "录制完成", "variant": "emphasis", "fromSide": "bottom", "toSide": "top", "route": "drop" },
+    { "from": "preview", "to": "cut", "variant": "default" },
+    { "from": "cut", "to": "speed", "variant": "default" },
+    { "from": "speed", "to": "export", "label": "统一时间映射", "variant": "emphasis", "fromSide": "right", "toSide": "right", "route": "outside-right" }
+  ],
+  "cards": [
+    { "dot": "violet", "title": "Design Intent", "items": ["Dark liquid-glass chrome", "Keyboard-first editing", "No subscription or watermark"] },
+    { "dot": "cyan", "title": "Scope", "items": ["Single recording per project", "No multi-video merge", "Local H.264 MP4 export"] }
+  ]
+}

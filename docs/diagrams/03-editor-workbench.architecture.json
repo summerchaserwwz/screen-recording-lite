@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Editor Workbench Structure",
+    "subtitle": "预览、时间线、检查器和导出入口的界面分区",
+    "output": "03-editor-workbench.html",
+    "viewBox": [1080, 660]
+  },
+  "components": [
+    { "id": "toolbar", "type": "frontend", "label": "Editor Toolbar", "sublabel": "返回 · 导出", "pos": [40, 40], "size": [240, 58] },
+    { "id": "preview", "type": "frontend", "label": "Live Preview", "sublabel": "all visual effects", "pos": [40, 150], "size": [480, 220], "tag": "primary surface" },
+    { "id": "timeline", "type": "frontend", "label": "Timeline", "sublabel": "cut · speed · playhead", "pos": [40, 430], "size": [700, 86] },
+    { "id": "inspector", "type": "frontend", "label": "Inspector", "sublabel": "画面 · 鼠标 · 片段", "pos": [570, 150], "size": [240, 220] },
+    { "id": "shortcuts", "type": "messagebus", "label": "Shortcut Layer", "sublabel": "S · ⌘B · Enter · Space", "pos": [570, 540], "size": [240, 86] },
+    { "id": "export", "type": "backend", "label": "Export Panel", "sublabel": "resolution · H.264 MP4", "pos": [850, 270], "size": [180, 86] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Liquid-glass editor shell", "wraps": ["toolbar", "preview", "timeline", "inspector", "shortcuts"] }
+  ],
+  "connections": [
+    { "from": "toolbar", "to": "preview", "variant": "default", "fromSide": "bottom", "toSide": "top" },
+    { "from": "preview", "to": "timeline", "label": "scrub / select", "variant": "emphasis", "fromSide": "bottom", "toSide": "top" },
+    { "from": "timeline", "to": "inspector", "label": "selected segment", "variant": "default", "fromSide": "right", "toSide": "bottom" },
+    { "from": "shortcuts", "to": "timeline", "label": "keyboard input", "variant": "dashed", "fromSide": "top", "toSide": "bottom", "labelAt": [540, 530] },
+    { "from": "toolbar", "to": "export", "variant": "emphasis", "fromSide": "right", "toSide": "right", "route": "orthogonal-h" }
+  ],
+  "cards": [
+    { "dot": "violet", "title": "Visual Hierarchy", "items": ["Preview is the largest surface", "Timeline is always reachable", "Inspector stays contextual"] },
+    { "dot": "slate", "title": "Interaction Rhythm", "items": ["Click to scrub", "Drag split markers", "Use keyboard shortcuts for flow"] }
+  ]
+}

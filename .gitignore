@@ -1,0 +1,38 @@
+# Xcode
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.xccheckout
+*.xcscmblueprint
+*.xcworkspacedata
+
+# JetBrains
+.idea/
+
+# Project context (internal)
+.context/
+
+# macOS
+.DS_Store
+*.swp
+*~
+
+# Build artifacts
+build/
+*.o
+*.d
+output/*.dmg
+output/*.app
+.build/dmg-staging-*/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+
+# CocoaPods (if ever used)
+Pods/
