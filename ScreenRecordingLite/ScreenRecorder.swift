@@ -5,6 +5,26 @@ import os
 
 private let recLog = Logger(subsystem: "com.screenrecordinglite.app", category: "Recorder")
 
+// MARK: - Screen Capture Authorization
+
+/// Small seam around TCC so permission flow can be tested without invoking
+/// the system prompt. ScreenCaptureKit content discovery is intentionally
+/// performed only after this preflight succeeds.
+protocol ScreenCaptureAuthorizing {
+    var isAuthorized: Bool { get }
+    @discardableResult
+    func requestAccess() -> Bool
+}
+
+struct SystemScreenCaptureAuthorizer: ScreenCaptureAuthorizing {
+    var isAuthorized: Bool { CGPreflightScreenCaptureAccess() }
+
+    @discardableResult
+    func requestAccess() -> Bool {
+        CGRequestScreenCaptureAccess()
+    }
+}
+
 // MARK: - Capture Mode
 
 enum CaptureMode: String, CaseIterable, Identifiable {
@@ -129,6 +149,11 @@ final class ScreenRecorder {
     private var outputURL: URL?
     private var sourceSize: CGSize = .zero
     private var captureCoordinateScale: CGFloat = 1.0
+    private let authorization: any ScreenCaptureAuthorizing
+
+    init(authorization: any ScreenCaptureAuthorizing = SystemScreenCaptureAuthorizer()) {
+        self.authorization = authorization
+    }
 
     nonisolated static func recommendedBitrate(width: Int, height: Int, frameRate: Int) -> Int {
         let pixelsPerSecond = Double(max(1, width) * max(1, height) * max(1, frameRate))
@@ -139,6 +164,16 @@ final class ScreenRecorder {
 
     func requestPermission() async {
         state = .requestingPermission
+
+        // Ask Core Graphics to refresh the macOS Screen Recording grant before
+        // querying ScreenCaptureKit. Without this preflight, the settings
+        // toggle can be on while the current process still receives a stale
+        // permission failure.
+        guard authorization.isAuthorized || authorization.requestAccess() else {
+            state = .failed(Self.permissionDeniedMessage)
+            return
+        }
+
         do {
             let content = try await SCShareableContent.current
             availableDisplays = content.displays
@@ -147,8 +182,17 @@ final class ScreenRecorder {
             if selectedWindow == nil { selectedWindow = availableWindows.first }
             state = .ready
         } catch {
-            state = .failed("Screen recording permission denied. Grant access in System Settings → Privacy & Security → Screen & System Audio Recording.")
+            let nsError = error as NSError
+            recLog.error("Screen content query failed: domain=\(nsError.domain, privacy: .public) code=\(nsError.code, privacy: .public) description=\(nsError.localizedDescription, privacy: .public)")
+            state = .failed(Self.permissionFailureMessage(for: error))
         }
+    }
+
+    static let permissionDeniedMessage = "macOS 尚未向当前版本授予录屏权限。请在“隐私与安全性 → 屏幕与系统音频录制”中打开 Screen Recording Lite，然后点击“重新检测”。"
+
+    static func permissionFailureMessage(for error: Error) -> String {
+        let nsError = error as NSError
+        return "录屏服务返回错误（\(nsError.domain) / \(nsError.code)）。请确认 Screen Recording Lite 已获授权；如果开关已打开，请完全退出 App 后重新打开。"
     }
 
     func refreshWindows() async {

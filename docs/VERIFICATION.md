@@ -37,6 +37,12 @@
 - 浮动录制工具栏支持显式截图展示模式；已生成录制工具栏、区域工具栏和选区确认状态截图。
 - 应用源码类型检查、DMG 生成、DMG CRC 校验、应用包签名校验均通过。
 
+## 第六轮录屏权限修复
+
+- 录制前先执行 Core Graphics 屏幕录制权限预检/请求，再查询 ScreenCaptureKit 内容。
+- 权限失败不再吞掉底层错误；界面保留错误域与错误码，并提供“打开设置”和“重新检测”。
+- 应用包 Bundle ID 保持为 `com.screenrecordinglite.app`，新版 DMG 已重新生成并通过 CRC 与签名校验。
+
 ## 当前环境限制
 
 本机当前激活的是 Command Line Tools，没有完整 Xcode，因此无法运行 `xcodebuild`、XCTest/Swift Testing 测试套件和 XCUI 流程。打包脚本在这种环境下自动走 Swift 手工构建路径；在完整 Xcode 环境中重新运行 `./scripts/package_dmg.sh` 会优先走标准 Release 构建。

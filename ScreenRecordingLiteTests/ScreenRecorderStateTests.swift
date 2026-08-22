@@ -5,6 +5,18 @@ import Foundation
 
 @MainActor
 struct ScreenRecorderStateTests {
+    @MainActor
+    final class MockAuthorizer: ScreenCaptureAuthorizing {
+        var isAuthorized = false
+        var requestCalls = 0
+        var requestResult = false
+
+        func requestAccess() -> Bool {
+            requestCalls += 1
+            return requestResult
+        }
+    }
+
     @Test func captureModeIdsMatchRawValues() {
         #expect(CaptureMode.display.id == "Display")
         #expect(CaptureMode.window.id == "Window")
@@ -57,6 +69,30 @@ struct ScreenRecorderStateTests {
         await recorder.stopRecording()
 
         #expect(recorder.state == .idle)
+    }
+
+    @MainActor
+    @Test func deniedAuthorizationStopsBeforeShareableContentQuery() async {
+        let authorizer = MockAuthorizer()
+        let recorder = ScreenRecorder(authorization: authorizer)
+
+        await recorder.requestPermission()
+
+        #expect(authorizer.requestCalls == 1)
+        switch recorder.state {
+        case .failed(let message):
+            #expect(message.contains("尚未向当前版本授予录屏权限"))
+        default:
+            Issue.record("Expected a permission failure, got \(recorder.state)")
+        }
+    }
+
+    @Test func shareableContentFailureMessageKeepsUnderlyingErrorCode() {
+        let error = NSError(domain: "SCShareableContent", code: -3808, userInfo: [NSLocalizedDescriptionKey: "not authorized"])
+        let message = ScreenRecorder.permissionFailureMessage(for: error)
+
+        #expect(message.contains("SCShareableContent"))
+        #expect(message.contains("-3808"))
     }
 
     @MainActor

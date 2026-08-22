@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 @preconcurrency import ScreenCaptureKit
 
 // MARK: - Recorder Bar View
@@ -363,10 +364,18 @@ struct RecorderBarView: View {
             Text(message)
                 .font(SB.Typo.caption)
                 .foregroundStyle(SB.Colors.textSecondary)
-                .lineLimit(2)
-                .frame(maxWidth: 240)
+                .lineLimit(3)
+                .frame(maxWidth: 320)
 
             thinDivider
+
+            Button("打开设置") {
+                flow.openScreenRecordingSettings()
+            }
+            .font(SB.Typo.label)
+            .foregroundStyle(SB.Colors.textSecondary)
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("recorder_open_settings_button")
 
             Button("重试") {
                 Task { await flow.requestPermission() }
